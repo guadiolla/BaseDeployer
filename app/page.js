@@ -1,0 +1,172 @@
+"use client";
+
+import { useState } from "react";
+import { ethers } from "ethers";
+
+// Твой ABI
+const abi = [
+	{
+		"inputs": [
+			{
+				"internalType": "string",
+				"name": "_name",
+				"type": "string"
+			}
+		],
+		"stateMutability": "nonpayable",
+		"type": "constructor"
+	},
+	{
+		"inputs": [],
+		"name": "hello",
+		"outputs": [
+			{
+				"internalType": "string",
+				"name": "",
+				"type": "string"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	},
+	{
+		"inputs": [],
+		"name": "name",
+		"outputs": [
+			{
+				"internalType": "string",
+				"name": "",
+				"type": "string"
+			}
+		],
+		"stateMutability": "view",
+		"type": "function"
+	}
+];
+
+// Твой Bytecode
+const bytecode = "0x608060405234801562000010575f80fd5b506040516200090a3803806200090a8339818101604052810190620000369190620001d3565b805f908162000046919062000459565b50506200053d565b5f604051905090565b5f80fd5b5f80fd5b5f80fd5b5f80fd5b5f601f19601f8301169050919050565b7f4e487b71000000000000000000000000000000000000000000000000000000005f52604160045260245ffd5b620000af8262000067565b810181811067ffffffffffffffff82111715620000d157620000d062000077565b5b80604052505050565b5f620000e56200004e565b9050620000f38282620000a4565b919050565b5f67ffffffffffffffff82111562000115576200011462000077565b5b620001208262000067565b9050602081019050919050565b5f5b838110156200014c5780820151818401526020810190506200012f565b5f8484015250505050565b5f6200016d6200016784620000f8565b620000da565b9050828152602081018484840111156200018c576200018b62000063565b5b620001998482856200012d565b509392505050565b5f82601f830112620001b857620001b76200005f565b5b8151620001ca84826020860162000157565b91505092915050565b5f60208284031215620001eb57620001ea62000057565b5b5f82015167ffffffffffffffff8111156200020b576200020a6200005b565b5b6200021984828501620001a1565b91505092915050565b5f81519050919050565b7f4e487b71000000000000000000000000000000000000000000000000000000005f52602260045260245ffd5b5f60028204905060018216806200027157607f821691505b6020821081036200028757620002866200022c565b5b50919050565b5f819050815f5260205f209050919050565b5f6020601f8301049050919050565b5f82821b905092915050565b5f60088302620002eb7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff82620002ae565b620002f78683620002ae565b95508019841693508086168417925050509392505050565b5f819050919050565b5f819050919050565b5f620003416200033b62000335846200030f565b62000318565b6200030f565b9050919050565b5f819050919050565b6200035c8362000321565b620003746200036b8262000348565b848454620002ba565b825550505050565b5f90565b6200038a6200037c565b6200039781848462000351565b505050565b5b81811015620003be57620003b25f8262000380565b6001810190506200039d565b5050565b601f8211156200040d57620003d7816200028d565b620003e2846200029f565b81016020851015620003f2578190505b6200040a62000401856200029f565b8301826200039c565b50505b505050565b5f82821c905092915050565b5f6200042f5f198460080262000412565b1980831691505092915050565b5f6200044983836200041e565b9150826002028217905092915050565b620004648262000222565b67ffffffffffffffff81111562000480576200047f62000077565b5b6200048c825462000259565b62000499828285620003c2565b5f60209050601f831160018114620004cf575f8415620004ba578287015190505b620004c685826200043c565b86555062000535565b601f198416620004df866200028d565b5f5b828110156200050857848901518255600182019150602085019450602081019050620004e1565b8683101562000528578489015162000524601f8916826200041e565b8355505b6001600288020188555050505b505050505050565b6103bf806200054b5f395ff3fe608060405234801561000f575f80fd5b5060043610610034575f3560e01c806306fdde031461003857806319ff1d2114610056575b5f80fd5b610040610074565b60405161004d91906101b0565b60405180910390f35b61005e6100ff565b60405161006b91906101b0565b60405180910390f35b5f8054610080906101fd565b80601f01602080910402602001604051908101604052809291908181526020018280546100ac906101fd565b80156100f75780601f106100ce576101008083540402835291602001916100f7565b820191905f5260205f20905b8154815290600101906020018083116100da57829003601f168201915b505050505081565b60605f604051602001610112919061035d565b604051602081830303815290604052905090565b5f81519050919050565b5f82825260208201905092915050565b5f5b8381101561015d578082015181840152602081019050610142565b5f8484015250505050565b5f601f19601f8301169050919050565b5f61018282610126565b61018c8185610130565b935061019c818560208601610140565b6101a581610168565b840191505092915050565b5f6020820190508181035f8301526101c88184610178565b905092915050565b7f4e487b71000000000000000000000000000000000000000000000000000000005f52602260045260245ffd5b5f600282049050600182168061021457607f821691505b602082108103610227576102266101d0565b5b50919050565b5f81905092915050565b7f48656c6c6f2c20000000000000000000000000000000000000000000000000005f82015250565b5f61026b60078361022d565b915061027682610237565b600782019050919050565b5f819050815f5260205f209050919050565b5f815461029f816101fd565b6102a9818661022d565b9450600182165f81146102c357600181146102d85761030a565b60ff198316865281151582028601935061030a565b6102e185610281565b5f5b83811015610302578154818901526001820191506020810190506102e3565b838801955050505b50505092915050565b7f21000000000000000000000000000000000000000000000000000000000000005f82015250565b5f61034760018361022d565b915061035282610313565b600182019050919050565b5f6103678261025f565b91506103738284610293565b915061037e8261033b565b91508190509291505056fea26469706673582212209a5aebed18c92410f1d67a77b3a4f77b3ec9b5daa437b2fb2d26f5d4687ce5fe64736f6c63430008140033";
+
+export default function Home() {
+  const [address, setAddress] = useState(null);
+  const [status, setStatus] = useState("");
+  const [deployments, setDeployments] = useState([]);
+
+  async function connectWallet() {
+    if (!window.ethereum) return alert("No wallet detected!");
+    const provider = new ethers.BrowserProvider(window.ethereum);
+    const signer = await provider.getSigner();
+    setAddress(await signer.getAddress());
+  }
+
+  async function deployContract() {
+  try {
+    setStatus("Deploying...");
+
+    const provider = new ethers.BrowserProvider(window.ethereum);
+    const signer = await provider.getSigner();
+
+    // ContractFactory с твоим ABI и bytecode
+   const factory = new ethers.ContractFactory(abi, bytecode, signer);
+const contract = await factory.deploy("Meteora"); // подставь нужное значение
+await contract.waitForDeployment();
+
+const newAddress = await contract.getAddress(); // <- вот здесь создаём переменную
+setStatus("✅ Deployed!");
+setDeployments((prev) => [...prev, newAddress]); // теперь переменная определена
+  } catch (err) {
+    setStatus("❌ Error: " + err.message);
+  }
+}
+
+
+ return (
+  <div style={{
+    minHeight: "100vh",
+    display: "flex",
+    flexDirection: "column",
+    background: "linear-gradient(135deg, #0c0f26, #1c1f45)",
+    color: "white",
+    fontFamily: "Arial",
+  }}>
+    {/* Фиксированный хедер */}
+    <div 
+      style={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        width: "100%",
+        background: "linear-gradient(135deg, #0c0f26, #1c1f45)",
+        color: "white",
+        padding: "20px",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        boxShadow: "0 2px 10px rgba(0,0,0,0.5)",
+        zIndex: 1000
+      }}
+    >
+      <h1 style={{ fontSize: "3rem", marginBottom: "10px" }}>BaseDeployer</h1>
+
+      <button onClick={connectWallet} style={{
+        padding: "12px 26px",
+        marginBottom: "10px",
+        background: "#3b82f6",
+        border: "none",
+        borderRadius: "8px",
+        color: "white",
+        cursor: "pointer"
+      }}>
+        {address ? "Wallet Connected ✅" : "Connect Wallet"}
+      </button>
+
+      <button onClick={deployContract} style={{
+        padding: "12px 26px",
+        background: "#10b981",
+        border: "none",
+        borderRadius: "8px",
+        color: "white",
+        cursor: "pointer",
+        marginBottom: "15px"
+      }}>
+        Deploy Contract 🚀
+      </button>
+
+      <p>{status}</p>
+    </div>
+
+    {/* Основной контент с отступом сверху */}
+    <div style={{ paddingTop: "300px", paddingLeft: "20px", paddingRight: "20px", flex: 1 }}>
+      <h3 style={{ marginTop: "0px" }}>Deployment History</h3>
+      <p>Total deployed contracts: {deployments.length}</p>
+      <ul style={{ maxHeight: "400px", overflowY: "auto" }}>
+        {deployments.map((addr, i) => (
+          <li key={i} style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "5px" }}>
+            <span>{addr}</span>
+            <a 
+              href={`https://basescan.org/address/${addr}`} 
+              target="_blank" 
+              rel="noopener noreferrer"
+              style={{
+                padding: "5px 8px",
+                background: "#3b82f6",
+                color: "white",
+                borderRadius: "10px",
+                textDecoration: "none",
+                fontSize: "0.9rem"
+              }}
+            >
+              View on BaseScan
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      {/* Футер по центру снизу */}
+      <footer style={{ textAlign: "center", marginTop: "auto", padding: "20px 0", opacity: 0.5 }}>
+        Powered by Base ⚡
+      </footer>
+    </div>
+  </div>
+);
+}
